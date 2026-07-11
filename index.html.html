@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>新鮮魚打地鼠｜芯有靈芯</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== 芯有靈芯品牌色（深海藍 × 金）===== */
+  :root{
+    --deep:#0E2A47;      /* 深海藍底 */
+    --deep2:#16395E;     /* 稍亮的海藍 */
+    --gold:#F2C464;      /* 品牌金 */
+    --gold-soft:#F7DCA0; /* 淡金 */
+    --foam:#EAF4FB;      /* 浪花白（文字）*/
+    --bad:#7A8B8F;       /* 氧化魚的灰 */
+    --danger:#E86A5E;    /* 扣分紅 */
+  }
+  *{margin:0;padding:0;box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent; /* 手機點擊不要閃灰色 */
+    touch-action:manipulation;               /* 防止手機連點放大 */
+  }
+  body{
+    font-family:'Noto Sans TC',sans-serif;
+    background:linear-gradient(180deg,#0B1F36 0%,var(--deep) 45%,#0A2440 100%);
+    color:var(--foam);
+    min-height:100vh;display:flex;justify-content:center;
+    user-select:none;
+  }
+  .app{width:100%;max-width:420px;padding:24px 18px 36px;}
+
+  .brand{text-align:center;font-size:12px;letter-spacing:6px;color:var(--gold-soft);margin-bottom:4px;}
+  h1{font-family:'Noto Serif TC',serif;font-size:26px;text-align:center;color:var(--gold);margin-bottom:4px;}
+  .sub{text-align:center;font-size:13.5px;color:#9DB8CE;margin-bottom:20px;}
+
+  .card{
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(242,196,100,.25);
+    border-radius:20px;padding:24px 20px;
+    backdrop-filter:blur(4px);
+  }
+  .btn{
+    display:block;width:100%;border:none;cursor:pointer;
+    background:var(--gold);color:var(--deep);font-size:16px;font-weight:700;
+    font-family:inherit;padding:14px;border-radius:999px;margin-top:18px;
+    transition:transform .15s;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn-outline{background:transparent;color:var(--gold);border:1.5px solid var(--gold);}
+  .hidden{display:none;}
+
+  /* ===== 開始畫面 ===== */
+  .rule{font-size:14.5px;line-height:2;margin-top:8px;}
+  .rule .good{color:var(--gold);font-weight:700;}
+  .rule .no{color:var(--danger);font-weight:700;}
+
+  /* ===== 遊戲畫面 ===== */
+  .hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+  .hud-box{font-size:13px;color:#9DB8CE;}
+  .hud-box b{display:block;font-size:22px;color:var(--gold);font-family:'Noto Serif TC',serif;}
+  #timeLeft.hurry{color:var(--danger);animation:pulse .5s infinite;}
+  @keyframes pulse{50%{opacity:.4;}}
+
+  .grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  }
+  .hole{
+    position:relative;aspect-ratio:1/1;
+    background:radial-gradient(circle at 50% 65%, var(--deep2), #0A1E35 75%);
+    border:1.5px solid rgba(242,196,100,.2);
+    border-radius:50%;overflow:hidden;cursor:pointer;
+  }
+  /* 魚本體：預設縮小藏在洞裡，冒出來時放大 */
+  .fish{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    font-size:40px;transform:scale(0);transition:transform .12s ease-out;
+  }
+  .fish.up{transform:scale(1);}
+  .fish .tag{font-size:10px;font-weight:700;letter-spacing:1px;margin-top:-2px;}
+  /* 新鮮魚：金光閃閃 */
+  .fish.fresh{filter:drop-shadow(0 0 10px var(--gold));}
+  .fish.fresh .tag{color:var(--gold);}
+  /* 氧化魚：灰灰臭臭 */
+  .fish.bad{filter:grayscale(1) brightness(.75);}
+  .fish.bad .tag{color:#B9C6CB;filter:none;}
+  /* 被打中的效果 */
+  .hole.hit-good{animation:flashGold .3s;}
+  .hole.hit-bad{animation:shake .3s;}
+  @keyframes flashGold{0%{box-shadow:0 0 0 0 var(--gold);}100%{box-shadow:0 0 24px 6px transparent;}}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+
+  /* 得分飄浮字 */
+  .float-score{
+    position:absolute;top:8%;left:50%;transform:translateX(-50%);
+    font-weight:700;font-size:16px;pointer-events:none;
+    animation:floatUp .6s forwards;z-index:5;
+  }
+  .float-score.plus{color:var(--gold);}
+  .float-score.minus{color:var(--danger);}
+  @keyframes floatUp{to{transform:translate(-50%,-22px);opacity:0;}}
+
+  /* ===== 結束畫面 ===== */
+  .end-emoji{font-size:52px;text-align:center;margin-bottom:8px;}
+  .end-score{
+    font-family:'Noto Serif TC',serif;font-size:44px;color:var(--gold);
+    text-align:center;line-height:1.2;
+  }
+  .end-rank{text-align:center;font-size:18px;font-weight:700;margin:6px 0 14px;}
+  .end-desc{font-size:14px;line-height:1.9;color:#C7D8E6;text-align:center;}
+  .tip{
+    margin-top:18px;padding:14px 16px;border-radius:14px;
+    background:rgba(242,196,100,.12);border:1px dashed var(--gold);
+    font-size:13.5px;line-height:1.9;
+  }
+  .tip b{color:var(--gold);}
+  .footer{text-align:center;font-size:11.5px;color:#7E97AC;margin-top:20px;letter-spacing:2px;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <p class="brand">XIN YOU LING XIN</p>
+  <h1>新鮮魚打地鼠</h1>
+  <p class="sub">🌊 芯有靈芯 · 30 秒新鮮度大挑戰</p>
+
+  <!-- 畫面一：開始 -->
+  <div id="screen-start" class="card">
+    <p class="rule">
+      🌊 深海裡的魚會探頭出來——<br>
+      <span class="good">✨ 金光閃閃的新鮮魚</span>：快拍！<b>+10 分</b><br>
+      <span class="no">💀 灰灰的氧化魚</span>：別碰！<b>−20 分</b><br>
+      ⏱ 時間 30 秒，越到後面魚游越快！
+    </p>
+    <button class="btn" onclick="startGame()">開始挑戰</button>
+  </div>
+
+  <!-- 畫面二：遊戲中 -->
+  <div id="screen-game" class="hidden">
+    <div class="hud">
+      <div class="hud-box">分數<b id="score">0</b></div>
+      <div class="hud-box" style="text-align:center;">新鮮魚<b id="caught">0</b></div>
+      <div class="hud-box" style="text-align:right;">時間<b id="timeLeft">30</b></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <!-- 畫面三：結算 -->
+  <div id="screen-end" class="card hidden">
+    <div class="end-emoji" id="endEmoji"></div>
+    <p class="end-score" id="endScore"></p>
+    <p class="end-rank" id="endRank"></p>
+    <p class="end-desc" id="endDesc"></p>
+    <div class="tip">
+      🐟 <b>順手學一招：</b>挑魚油跟玩這遊戲一樣，重點是「新鮮」！
+      看懂 <b>TOTOX 新鮮度指標</b>——數值越低代表越新鮮，
+      買之前翻一下檢驗報告，妳就是自己的品管員 💪
+    </div>
+    <!-- ⚠️ 把下面的 # 換成芯有靈芯的蝦皮賣場網址 -->
+    <button class="btn" onclick="location.href='#'">🛍 看看我們家的新鮮魚油</button>
+    <button class="btn btn-outline" onclick="startGame()">再玩一次</button>
+    <p class="footer">芯有靈芯 · 把新鮮放在芯上 (*^^*)</p>
+  </div>
+</div>
+
+<script>
+/* =========================================
+   遊戲設定區（想調難度改這裡就好）
+========================================= */
+const GAME_TIME   = 30;   // 遊戲總秒數
+const HOLES       = 9;    // 洞的數量（3x3）
+const BAD_RATE    = 0.3;  // 氧化魚出現機率（30%）
+const START_SPEED = 900;  // 一開始多久冒一隻魚（毫秒）
+const MIN_SPEED   = 420;  // 最快的冒魚速度（毫秒）
+const FISH_LIFE   = 850;  // 魚停留多久就縮回去（毫秒）
+
+/* =========================================
+   遊戲狀態
+========================================= */
+let score = 0;        // 分數
+let caught = 0;       // 抓到幾隻新鮮魚
+let timeLeft = 0;     // 剩餘秒數
+let speed = 0;        // 目前冒魚速度
+let timerId = null;   // 倒數計時器
+let spawnId = null;   // 冒魚計時器
+let playing = false;  // 遊戲進行中嗎
+
+const grid = document.getElementById("grid");
+
+/* 先把 9 個洞做出來（只做一次） */
+for(let i = 0; i < HOLES; i++){
+  const hole = document.createElement("div");
+  hole.className = "hole";
+  hole.innerHTML = '<div class="fish"><span class="face"></span><span class="tag"></span></div>';
+  hole.onpointerdown = () => whack(hole); // pointerdown 比 click 反應快，手機更跟手
+  grid.appendChild(hole);
+}
+const holes = document.querySelectorAll(".hole");
+
+function show(id){
+  ["screen-start","screen-game","screen-end"].forEach(s=>{
+    document.getElementById(s).classList.add("hidden");
+  });
+  document.getElementById(id).classList.remove("hidden");
+}
+
+/* =========================================
+   開始遊戲
+========================================= */
+function startGame(){
+  score = 0; caught = 0;
+  timeLeft = GAME_TIME;
+  speed = START_SPEED;
+  playing = true;
+  updateHUD();
+  document.getElementById("timeLeft").classList.remove("hurry");
+  show("screen-game");
+
+  // 每一秒倒數一次
+  timerId = setInterval(()=>{
+    timeLeft--;
+    updateHUD();
+    if(timeLeft <= 5) document.getElementById("timeLeft").classList.add("hurry");
+    if(timeLeft <= 0) endGame();
+  }, 1000);
+
+  spawnLoop(); // 開始冒魚！
+}
+
+function updateHUD(){
+  document.getElementById("score").textContent = score;
+  document.getElementById("caught").textContent = caught;
+  document.getElementById("timeLeft").textContent = timeLeft;
+}
+
+/* =========================================
+   冒魚循環：每次冒完一隻，速度變快一點點
+========================================= */
+function spawnLoop(){
+  if(!playing) return;
+  spawnFish();
+  speed = Math.max(MIN_SPEED, speed - 12); // 越來越快
+  spawnId = setTimeout(spawnLoop, speed);
+}
+
+function spawnFish(){
+  // 找一個目前沒有魚的洞
+  const empty = [...holes].filter(h => !h.querySelector(".fish").classList.contains("up"));
+  if(empty.length === 0) return;
+  const hole = empty[Math.floor(Math.random() * empty.length)];
+  const fish = hole.querySelector(".fish");
+
+  // 決定是新鮮魚還是氧化魚
+  const isBad = Math.random() < BAD_RATE;
+  fish.classList.remove("fresh","bad");
+  fish.classList.add(isBad ? "bad" : "fresh");
+  fish.querySelector(".face").textContent = isBad ? "🐟" : "🐟";
+  fish.querySelector(".tag").textContent = isBad ? "氧化" : "新鮮✨";
+  fish.dataset.bad = isBad ? "1" : "0";
+  fish.dataset.hit = "0";
+
+  fish.classList.add("up"); // 探頭！
+
+  // 一段時間沒被拍到就自己縮回去
+  setTimeout(()=>{ fish.classList.remove("up"); }, FISH_LIFE);
+}
+
+/* =========================================
+   拍魚！
+========================================= */
+function whack(hole){
+  if(!playing) return;
+  const fish = hole.querySelector(".fish");
+  // 沒有魚、或這隻已經被拍過 → 不算
+  if(!fish.classList.contains("up") || fish.dataset.hit === "1") return;
+  fish.dataset.hit = "1";
+
+  if(fish.dataset.bad === "1"){
+    score -= 20;
+    showFloat(hole, "-20", "minus");
+    hole.classList.add("hit-bad");
+  }else{
+    score += 10;
+    caught++;
+    showFloat(hole, "+10", "plus");
+    hole.classList.add("hit-good");
+  }
+  setTimeout(()=> hole.classList.remove("hit-good","hit-bad"), 300);
+
+  fish.classList.remove("up"); // 拍到就縮回去
+  updateHUD();
+}
+
+/* 得分飄浮小字 */
+function showFloat(hole, text, cls){
+  const f = document.createElement("div");
+  f.className = "float-score " + cls;
+  f.textContent = text;
+  hole.appendChild(f);
+  setTimeout(()=> f.remove(), 600);
+}
+
+/* =========================================
+   遊戲結束 + 稱號
+========================================= */
+function endGame(){
+  playing = false;
+  clearInterval(timerId);
+  clearTimeout(spawnId);
+
+  // 依分數給稱號
+  let emoji, rank, desc;
+  if(score >= 250){
+    emoji="👑"; rank="深海首席品管員";
+    desc="這眼力太扯了！新鮮魚完全逃不過妳的手，芯有靈芯要頒獎給妳 >w<";
+  }else if(score >= 150){
+    emoji="🏅"; rank="新鮮度鑑定師";
+    desc="又快又準！妳挑魚油的眼光一定也很毒，截圖成績來留言區炫耀吧！";
+  }else if(score >= 60){
+    emoji="🐬"; rank="漁市場老手";
+    desc="有兩把刷子喔！再練幾局，鑑定師的位子就是妳的～";
+  }else{
+    emoji="🐱"; rank="海邊散步的貓";
+    desc="慢慢來～小訣竅：眼睛盯畫面中間，用餘光看整個魚池，再挑戰一次！";
+  }
+
+  document.getElementById("endEmoji").textContent = emoji;
+  document.getElementById("endScore").textContent = score + " 分";
+  document.getElementById("endRank").textContent = "「" + rank + "」";
+  document.getElementById("endDesc").textContent = desc;
+  show("screen-end");
+}
+</script>
+</body>
+</html>
