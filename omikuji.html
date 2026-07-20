@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>芯芯開運籤筒🏮｜每日一籤</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF3E4; --red:#C8442E; --deep:#8F2B1D; --gold:#D9A441;
+    --ink:#4A3228; --pink:#F2A0A0; --mint:#7DBFAF;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:"Noto Sans TC",sans-serif;color:var(--ink);
+    background:
+      radial-gradient(circle at 50% 0%,#F7E8CE, var(--paper) 60%);
+    overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  }
+  /* 和風底紋 */
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
+    background-image:radial-gradient(circle at 0 0, transparent 22px, rgba(216,164,65,.14) 23px, transparent 24px);
+    background-size:48px 48px;}
+  #app{max-width:480px;height:100%;margin:0 auto;display:flex;flex-direction:column;align-items:center;position:relative;padding:18px 16px;}
+
+  /* 燈籠 */
+  .lantern{position:absolute;top:0;font-size:44px;animation:sway 3s ease-in-out infinite;transform-origin:top center;}
+  .lantern.l{left:22px;} .lantern.r{right:22px;animation-delay:1.5s;}
+  @keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+
+  h1{margin-top:26px;font-family:"Noto Serif TC",serif;font-weight:900;font-size:34px;color:var(--deep);letter-spacing:6px;z-index:1;}
+  .sub{margin-top:6px;font-size:13px;font-weight:700;color:#9c7b52;z-index:1;}
+
+  /* ---------- 籤筒 ---------- */
+  #tubeWrap{margin-top:34px;position:relative;z-index:2;cursor:pointer;}
+  #tube{width:170px;height:230px;position:relative;transition:transform .06s;}
+  #tube.shake{animation:rattle .09s infinite;}
+  @keyframes rattle{0%{transform:rotate(-5deg) translateX(-2px)}50%{transform:rotate(5deg) translateX(2px)}100%{transform:rotate(-5deg) translateX(-2px)}}
+  .tbody{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:160px;height:190px;
+    background:linear-gradient(90deg,var(--deep),var(--red) 30%,#E06A50 50%,var(--red) 70%,var(--deep));
+    border-radius:16px 16px 24px 24px;box-shadow:0 10px 24px rgba(143,43,29,.35);}
+  .tband{position:absolute;left:50%;transform:translateX(-50%);width:160px;height:18px;background:var(--gold);border-radius:4px;}
+  .tb1{bottom:24px;} .tb2{bottom:150px;}
+  .tword{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);writing-mode:vertical-rl;
+    font-family:"Noto Serif TC",serif;font-weight:900;font-size:30px;color:#FBE8C8;letter-spacing:8px;}
+  /* 筒裡的籤支 */
+  .stick{position:absolute;bottom:170px;width:14px;height:80px;background:linear-gradient(#E8CFA0,#D9B87E);border-radius:7px 7px 0 0;transition:transform .1s;}
+  .s1{left:38px;transform:rotate(-8deg);} .s2{left:62px;height:92px;transform:rotate(-2deg);}
+  .s3{left:86px;height:74px;transform:rotate(3deg);} .s4{left:110px;transform:rotate(9deg);}
+  #tube.shake .stick{animation:jig .12s infinite alternate;}
+  @keyframes jig{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-8px) rotate(6deg)}}
+
+  /* 力量條 */
+  #power{width:200px;height:14px;background:#EBDCC2;border-radius:999px;margin-top:26px;overflow:hidden;border:2px solid #D9C49A;z-index:1;}
+  #powerFill{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:999px;}
+  .hint{margin-top:12px;font-weight:900;font-size:17px;color:var(--deep);z-index:1;}
+
+  /* 飛出的籤 */
+  #flyStick{position:absolute;left:50%;top:38%;width:26px;height:150px;margin-left:-13px;z-index:8;
+    background:linear-gradient(#F0DCB4,#DDBE85);border-radius:13px;display:none;
+    box-shadow:0 6px 14px rgba(0,0,0,.25);}
+  #flyStick .tip{position:absolute;top:0;left:0;right:0;height:36px;background:var(--red);border-radius:13px 13px 0 0;}
+  #flyStick.fly{display:block;animation:flyout .8s cubic-bezier(.2,1.4,.4,1) forwards;}
+  @keyframes flyout{0%{transform:translateY(120px) rotate(0);opacity:0}60%{opacity:1}100%{transform:translateY(-30px) rotate(8deg);opacity:1}}
+
+  /* ---------- 籤詩卡 ---------- */
+  #modal{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+    background:rgba(74,50,40,.55);opacity:0;pointer-events:none;transition:opacity .35s;}
+  #modal.show{opacity:1;pointer-events:auto;}
+  .card{width:86%;max-width:330px;background:var(--paper);border:3px solid var(--gold);border-radius:8px;
+    padding:24px 20px;text-align:center;position:relative;transform:rotateY(90deg);transition:transform .5s .15s;}
+  #modal.show .card{transform:rotateY(0);}
+  .card::before,.card::after{content:"❁";position:absolute;color:var(--gold);font-size:18px;}
+  .card::before{top:8px;left:12px;} .card::after{bottom:8px;right:12px;}
+  .luck{display:inline-block;font-family:"Noto Serif TC",serif;font-weight:900;font-size:54px;color:var(--red);
+    border:4px double var(--red);border-radius:50%;width:110px;height:110px;line-height:102px;background:#fff;}
+  .poem{margin-top:14px;font-family:"Noto Serif TC",serif;font-weight:700;font-size:17px;line-height:2;color:var(--ink);}
+  .divider{margin:14px auto 10px;width:70%;border-top:2px dashed var(--gold);}
+  .meta{font-size:14px;font-weight:700;line-height:2;color:#7a5c40;text-align:left;padding:0 10px;}
+  .meta b{color:var(--red);}
+  .mbtn{display:block;width:100%;margin-top:12px;border:none;font-family:inherit;font-size:16px;font-weight:900;
+    padding:12px;border-radius:12px;cursor:pointer;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18);text-decoration:none;}
+  .mb-share{background:var(--red);}
+  .mb-shop{background:var(--gold);color:#5c3d18;}
+  .mb-line{background:#06C755;}
+  .mb-close{background:none;color:#a08765;box-shadow:none;font-size:13px;padding:6px;}
+
+  .foot{position:absolute;bottom:14px;font-size:12px;font-weight:700;color:#b39a76;z-index:1;}
+  .toast{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:var(--deep);color:#FBE8C8;
+    padding:8px 20px;border-radius:999px;font-size:13px;font-weight:900;opacity:0;transition:opacity .3s;z-index:30;white-space:nowrap;}
+
+  /* 花瓣 */
+  .petal{position:absolute;top:-20px;font-size:18px;z-index:24;pointer-events:none;animation:pfall linear forwards;}
+  @keyframes pfall{to{transform:translateY(110vh) rotate(540deg);}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="lantern l">🏮</div>
+  <div class="lantern r">🏮</div>
+
+  <h1>芯芯開運籤</h1>
+  <div class="sub">每日一籤・搖出妳的今日好運 (*^^*)</div>
+
+  <div id="tubeWrap">
+    <div id="tube">
+      <div class="stick s1"></div><div class="stick s2"></div>
+      <div class="stick s3"></div><div class="stick s4"></div>
+      <div class="tbody"></div>
+      <div class="tband tb1"></div><div class="tband tb2"></div>
+      <div class="tword">開運籤</div>
+    </div>
+  </div>
+
+  <div id="power"><div id="powerFill"></div></div>
+  <div class="hint" id="hint">👆 按住籤筒搖一搖，搖滿放開！</div>
+
+  <div id="flyStick"><div class="tip"></div></div>
+
+  <div id="modal">
+    <div class="card">
+      <div class="luck" id="cLuck">大吉</div>
+      <div class="poem" id="cPoem"></div>
+      <div class="divider"></div>
+      <div class="meta" id="cMeta"></div>
+      <button class="mbtn mb-share" id="btnShare">📋 複製籤詩曬好運</button>
+      <!-- ★ 把下面 href 換成妳的蝦皮賣場連結 -->
+      <a class="mbtn mb-shop" href="https://s.shopee.tw/5VTpRLCg2M" target="_blank">🧧 帶幸運小物回家｜芯芯小舖</a>
+      <a class="mbtn mb-line" href="https://line.me/R/ti/p/@070pgrnw" target="_blank">💬 加LINE天天領好運</a>
+      <button class="mbtn mb-close" id="btnClose">收下這支籤</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="foot">芯芯小舖｜衣著＆保健</div>
+</div>
+
+<script>
+/* ============================================
+   ★ 籤詩設定（可自由增改）
+   weight 越大越常抽到；item = 幸運小物（導購）
+   ============================================ */
+const OMIKUJI=[
+ {luck:"大吉",weight:8, poem:"晴空萬里心花開<br>好事連連自然來<br>今日勇敢說出口<br>心想事成不用猜",
+  color:"櫻花粉",item:"粉色涼感上衣",yi:"告白、下單、換新髮型",ji:"猶豫不決"},
+ {luck:"中吉",weight:16,poem:"微風徐徐日頭暖<br>步步踏實莫心慌<br>貴人就在轉角處<br>笑口常開運自長",
+  color:"薄荷綠",item:"霧面鯊魚夾",yi:"約閨蜜、整理房間",ji:"熬夜滑手機"},
+ {luck:"小吉",weight:20,poem:"細水長流也是福<br>小小確幸最知足<br>一杯手搖一支冰<br>煩惱通通都讓路",
+  color:"奶油黃",item:"涼感防曬外套",yi:"吃甜點、散步曬月亮",ji:"跟人比較"},
+ {luck:"吉",  weight:20,poem:"平平安安即是好<br>不急不徐剛剛巧<br>今日適合慢慢來<br>該來的緣跑不掉",
+  color:"天空藍",item:"冰藍涼感T",yi:"看書、早點睡",ji:"衝動購物（轉盤除外😜）"},
+ {luck:"末吉",weight:18,poem:"烏雲偶爾遮太陽<br>撥雲見日莫心慌<br>深呼吸再喝口水<br>明日再抽運更強",
+  color:"薰衣草紫",item:"魚油DHA補腦力",yi:"補眠、對自己好一點",ji:"想太多"},
+ {luck:"福",  weight:12,poem:"福氣悄悄躲口袋<br>分享出去福更大<br>今日對人多微笑<br>好運加倍帶回家",
+  color:"蜜桃橘",item:"葉黃素護眼睛",yi:"分享這支籤、稱讚別人",ji:"皺眉頭"},
+ {luck:"凶轉吉",weight:6,poem:"別怕別怕只是逗<br>凶籤翻面變好運<br>危機就是轉機到<br>芯芯陪妳向前走",
+  color:"珍珠白",item:"任選一件新歡",yi:"重新開始、斷捨離",ji:"自己嚇自己"},
+];
+const DAILY_LIMIT=true; // 測試時改 false
+
+const $=id=>document.getElementById(id);
+function today(){return new Date().toISOString().slice(0,10);}
+function canDraw(){if(!DAILY_LIMIT)return true;try{return localStorage.getItem("xin_omikuji")!==today();}catch(e){return true;}}
+function markDrawn(i){try{localStorage.setItem("xin_omikuji",today());localStorage.setItem("xin_omikuji_i",i);}catch(e){}}
+function showToast(m){const t=$("toast");t.textContent=m;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,1900);}
+
+let power=0,shaking=false,shakeTimer=null,drawn=null;
+
+if(!canDraw()){
+  $("hint").textContent="今日已抽過，點籤筒回顧妳的籤 🌙";
+  try{drawn=parseInt(localStorage.getItem("xin_omikuji_i"));}catch(e){}
+}
+
+function pick(){
+  const tot=OMIKUJI.reduce((s,o)=>s+o.weight,0);
+  let r=Math.random()*tot;
+  for(let i=0;i<OMIKUJI.length;i++){r-=OMIKUJI[i].weight;if(r<=0)return i;}
+  return 0;
+}
+
+const tube=$("tube"),wrap=$("tubeWrap");
+function startShake(e){
+  e.preventDefault();
+  if(!canDraw()){if(drawn!=null&&!isNaN(drawn))reveal(drawn);return;}
+  shaking=true;power=0;tube.classList.add("shake");
+  $("hint").textContent="搖搖搖～搖滿放開！🔥";
+  shakeTimer=setInterval(()=>{
+    power=Math.min(power+3.2,100);
+    $("powerFill").style.width=power+"%";
+    if(navigator.vibrate&&power<95)navigator.vibrate(6);
+  },50);
+}
+function endShake(){
+  if(!shaking)return;shaking=false;
+  clearInterval(shakeTimer);tube.classList.remove("shake");
+  if(power<100){
+    $("hint").textContent="還差一點點！再按住搖久一些～";
+    power=0;$("powerFill").style.width="0%";
+    return;
+  }
+  // 抽出籤
+  const i=pick();markDrawn(i);drawn=i;
+  $("hint").textContent="出籤啦！！";
+  const fs=$("flyStick");fs.classList.add("fly");
+  if(navigator.vibrate)navigator.vibrate([60,40,120]);
+  setTimeout(()=>{fs.classList.remove("fly");reveal(i);},950);
+}
+wrap.addEventListener("pointerdown",startShake);
+window.addEventListener("pointerup",endShake);
+wrap.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});
+
+function reveal(i){
+  const o=OMIKUJI[i];
+  $("cLuck").textContent=o.luck;
+  $("cLuck").style.fontSize=o.luck.length>2?"34px":"54px";
+  $("cPoem").innerHTML=o.poem;
+  $("cMeta").innerHTML=
+    "🎀 幸運色：<b>"+o.color+"</b><br>"+
+    "🛍️ 幸運小物：<b>"+o.item+"</b><br>"+
+    "✅ 宜："+o.yi+"<br>"+
+    "❌ 忌："+o.ji;
+  $("modal").classList.add("show");
+  if(o.luck==="大吉"||o.luck==="福"||o.luck==="凶轉吉")petals();
+  $("hint").textContent="明天再來抽新的一籤唷 🌸";
+}
+$("btnClose").addEventListener("click",()=>$("modal").classList.remove("show"));
+$("btnShare").addEventListener("click",()=>{
+  const o=OMIKUJI[drawn];
+  const txt="🏮 今日在芯芯開運籤抽到「"+o.luck+"」！幸運色是"+o.color+"，宜"+o.yi.split("、")[0]+"～妳也來抽一支？";
+  navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>showToast("已複製！貼到限動曬好運 🌸"));
+});
+function petals(){
+  for(let i=0;i<26;i++){
+    const p=document.createElement("div");p.className="petal";
+    p.textContent=["🌸","✨","🌺"][i%3];
+    p.style.left=Math.random()*100+"%";
+    p.style.animationDuration=(Math.random()*2+2)+"s";
+    p.style.animationDelay=(Math.random()*.6)+"s";
+    $("modal").appendChild(p);
+    setTimeout(()=>p.remove(),4600);
+  }
+}
+</script>
+</body>
+</html>
